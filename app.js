@@ -1,6 +1,6 @@
 import { LIFTS, SOURCES, REFERENCE_DATE } from './data.js';
 import { EXTRAS, LIFT_DESCRIPTIONS } from './translations-extra.js';
-import { PHOTO_FILES, PHOTO_ARCHIVE_LINKS, photoFilePage, photoImage } from './photos.js';
+import { PHOTO_FILES, photoFilePage, photoImage, photoAlternate, hasRealPhoto } from './photos.js';
 import { FORM_ENDPOINT, SUPPORT_EMAIL } from './config.js';
 
 const VALHALLA_URL = 'https://valhalla1.openstreetmap.de/route';
@@ -24,7 +24,7 @@ const TRANSLATIONS = {
     detail:'Ver detalles',route:'Calcular ruta a pie',google:'Abrir ruta en Google Maps',viewPlace:'Ver ubicación',photoSource:'Foto: Wikipedia / Wikimedia Commons (ver origen y licencia)',photoMissing:'Sin fotografía verificada',
     noResults:'No encontramos ascensores con esos filtros.',noFavs:'Aún no hay favoritos. Toca el corazón de un ascensor para guardarlo.',
     operational:'Operativo (referencial)',closed:'Fuera de servicio',historical:'Histórico / sin servicio',restricted:'Acceso restringido',
-    referential:'Consultado: 02/11/2026',coordsWarning:'Este punto corresponde a una estación o referencia geográfica publicada. Confirma el acceso exacto en terreno.',
+    referential:'Estado consultado: 14/11/2026',coordsWarning:'Este punto corresponde a una estación o referencia geográfica publicada. Confirma el acceso exacto en terreno.',
     cantRoute:'Este ascensor no tiene coordenadas suficientemente verificadas para ofrecer navegación.',serviceWarning:'Este ascensor no figura como servicio público operativo. Puedes visitar el sector, pero no asumir que se puede subir.',
     calculating:'Solicitando tu ubicación y calculando ruta peatonal...',gpsError:'No se pudo acceder a tu ubicación. Autoriza la ubicación en el navegador o usa Google Maps.',routeError:'No fue posible calcular la ruta peatonal. No dibujaremos una línea recta: abre Google Maps para navegar.',routeFar:'Estás lejos de Valparaíso. Puedes usar Google Maps para planificar tu trayecto.',
     distance:'Distancia',duration:'Tiempo estimado',minutes:(n)=>`${n} min a pie`,pathInfo:'Ruta peatonal aproximada: revisa cruces, escaleras y señalización en terreno.',routeReady:'Ruta peatonal calculada',noSteps:'La ruta fue calculada; sigue la línea del mapa.',routeMap:'Ruta desde tu ubicación',
@@ -41,7 +41,7 @@ const TRANSLATIONS = {
     contactTitle:'Ask about a lift',contactDescription:'For questions about the lifts’ preservation or operating status, contact Ascenval, an independent citizens’ association. It does not support this app.',contactWebsite:'Ascenval website',
     feedbackTitle:'Prepare feedback',feedbackNote:'Write and copy your feedback. To send it to the app developer, a real support email must be configured in app.js.',feedbackTypeLabel:'Topic',feedbackBug:'App bug',feedbackLocation:'Incorrect location',feedbackPhoto:'Incorrect photo',feedbackOther:'Suggestion',feedbackLiftLabel:'Lift (optional)',feedbackMessageLabel:'Your message',feedbackPrepare:'Prepare message',feedbackCopy:'Copy message',feedbackPlaceholder:'Tell us what happened...',navExplore:'Explore',navMap:'Map',navFavs:'Saved',navHelp:'Help',
     count:(n)=>`${n} lifts in the heritage catalog`,year:'Year',reference:'Reference status',access:'Access / area',geo:'Location',geoDocumented:'Published location',geoUnknown:'No verified coordinates',detail:'View details',route:'Calculate walking route',google:'Open in Google Maps',viewPlace:'View location',photoSource:'Photo: Wikipedia / Wikimedia Commons (source and license)',photoMissing:'No verified photo',noResults:'No lifts match these filters.',noFavs:'No favorites yet. Tap a heart to save a lift.',
-    operational:'Operating (reference)',closed:'Out of service',historical:'Historic / not operating',restricted:'Restricted access',referential:'Checked: Nov 2, 2026',coordsWarning:'This point is based on published station or location data. Verify the exact entrance on site.',cantRoute:'Verified coordinates are not available for navigation to this historic lift.',serviceWarning:'This lift is not listed as an operating public service. You may visit the area, but not necessarily ride the lift.',
+    operational:'Operating (reference)',closed:'Out of service',historical:'Historic / not operating',restricted:'Restricted access',referential:'Status checked: Nov 14, 2026',coordsWarning:'This point is based on published station or location data. Verify the exact entrance on site.',cantRoute:'Verified coordinates are not available for navigation to this historic lift.',serviceWarning:'This lift is not listed as an operating public service. You may visit the area, but not necessarily ride the lift.',
     calculating:'Getting location and requesting pedestrian directions...',gpsError:'Your location is unavailable. Enable location permissions or use Google Maps.',routeError:'The pedestrian route could not be calculated. We will not draw a straight line; open Google Maps instead.',routeFar:'You are far from Valparaíso. Use Google Maps to plan your journey.',distance:'Distance',duration:'Estimated time',minutes:(n)=>`${n} min walking`,pathInfo:'Approximate walking route: check crossings, steps and signs on site.',routeReady:'Walking route calculated',noSteps:'Route found. Follow the mapped line.',routeMap:'Route from your location',locationOutside:'You appear to be outside the map area; the map will center on you.',geoUnavailable:'Location requires HTTPS or localhost and permission.',
     feedbackNoEmail:'Your message is ready. No app-support email has been configured: copy it and send it to the developer.',feedbackCopied:'Message copied.',feedbackCopyError:'Automatic copy failed. Please select and copy the message.',feedbackValidation:'Enter at least eight characters.',feedbackNoLift:'No specific lift',selectLift:'Choose a lift…',contactStatus:'Ask Ascenval about its status',openSource:'Lift source',photoWiki:'See photo / article',mapUnavailable:'Could not load the map. Check your Internet connection.',nearby:'Nearby attractions',nearbySearch:'Find things to do nearby',historicCaveat:'This is a historic record; the original structure may no longer exist.',routeInMap:'The route is shown on the map. Open Google Maps for guided navigation.'
   },
@@ -50,7 +50,7 @@ const TRANSLATIONS = {
     statusNoticeTitle:'Estado de referência, não em tempo real',statusNotice:'O serviço pode mudar sem aviso. Confira antes de visitar. A Ascenval ainda informa que Polanco está fechado, apesar de notícias conflitantes.',catalogEyebrow:'EXPLORE A CIDADE',catalogTitle:'Elevadores históricos',viewMap:'Ver mapa',searchPlaceholder:'Buscar elevador ou morro...',filterAll:'Todos',filterOpen:'Em operação',filterClosed:'Fechados',filterHistorical:'Históricos',filterRestricted:'Restritos',
     mapEyebrow:'LOCALIZAÇÃO',mapTitle:'Mapa interativo',locate:'Minha localização',mapCaveat:'Os pontos mostram estações ou coordenadas publicadas. Elevadores sem coordenadas verificadas não aparecem no mapa.',favsEyebrow:'SUA SELEÇÃO',favsTitle:'Meus favoritos',helpEyebrow:'COMO PODEMOS AJUDAR?',helpTitle:'Ajuda e comentários',
     howTitle:'Como funciona?',howDescription:'Escolha um elevador, abra os detalhes e toque em “Calcular rota a pé”. Ative a localização para solicitar uma rota real. Se falhar, abra o Google Maps.',photoDescription:'As fotos vêm da Wikipédia e Wikimedia Commons. Sem foto identificável, não mostramos uma imagem inventada.',contactTitle:'Dúvidas sobre um elevador',contactDescription:'Para dúvidas sobre conservação ou estado dos elevadores, escreva à Ascenval, associação cidadã independente. Ela não presta suporte a este aplicativo.',contactWebsite:'Site da Ascenval',feedbackTitle:'Preparar comentário',feedbackNote:'Escreva e copie sua mensagem. Para enviá-la ao desenvolvedor, configure um e-mail real em app.js.',feedbackTypeLabel:'Assunto',feedbackBug:'Erro do aplicativo',feedbackLocation:'Localização incorreta',feedbackPhoto:'Foto incorreta',feedbackOther:'Sugestão',feedbackLiftLabel:'Elevador (opcional)',feedbackMessageLabel:'Sua mensagem',feedbackPrepare:'Preparar mensagem',feedbackCopy:'Copiar texto',feedbackPlaceholder:'Conte o que aconteceu...',navExplore:'Explorar',navMap:'Mapa',navFavs:'Favoritos',navHelp:'Ajuda',
-    count:(n)=>`${n} elevadores no catálogo histórico`,year:'Ano',reference:'Estado de referência',access:'Acesso / região',geo:'Localização',geoDocumented:'Ponto documentado',geoUnknown:'Sem coordenadas verificadas',detail:'Ver detalhes',route:'Calcular rota a pé',google:'Abrir no Google Maps',viewPlace:'Ver localização',photoSource:'Foto: Wikipédia / Wikimedia Commons (origem e licença)',photoMissing:'Sem foto verificada',noResults:'Nenhum elevador com esses filtros.',noFavs:'Ainda não há favoritos. Toque no coração para salvar.',operational:'Em operação (referência)',closed:'Fora de serviço',historical:'Histórico / sem serviço',restricted:'Acesso restrito',referential:'Consultado em: 02/11/2026',coordsWarning:'O ponto representa uma estação ou referência publicada. Confirme a entrada exata no local.',cantRoute:'Não há coordenadas verificadas para navegar até este elevador.',serviceWarning:'Este elevador não consta como serviço público ativo. Você pode visitar a região, mas não presumir que ele funcione.',calculating:'Obtendo localização e calculando rota a pé...',gpsError:'Não foi possível obter sua localização. Ative a permissão ou use o Google Maps.',routeError:'Não foi possível calcular a rota a pé. Não desenharemos uma linha reta; abra o Google Maps.',routeFar:'Você está longe de Valparaíso. Use o Google Maps para planejar a viagem.',distance:'Distância',duration:'Tempo estimado',minutes:(n)=>`${n} min a pé`,pathInfo:'Rota aproximada a pé: confira cruzamentos, escadas e placas no local.',routeReady:'Rota a pé calculada',noSteps:'Rota encontrada. Siga a linha no mapa.',routeMap:'Rota da sua localização',locationOutside:'Você parece estar fora da região do mapa; vamos centralizar sua posição.',geoUnavailable:'A localização exige HTTPS ou localhost e permissão.',feedbackNoEmail:'Sua mensagem está pronta. Nenhum e-mail de suporte foi configurado: copie e envie ao desenvolvedor.',feedbackCopied:'Texto copiado.',feedbackCopyError:'Não foi possível copiar automaticamente. Selecione e copie o texto.',feedbackValidation:'Digite pelo menos oito caracteres.',feedbackNoLift:'Nenhum elevador específico',selectLift:'Selecionar elevador…',contactStatus:'Consultar o estado com a Ascenval',openSource:'Fonte do elevador',photoWiki:'Ver foto / artigo',mapUnavailable:'Não foi possível carregar o mapa. Verifique a conexão.',nearby:'Locais próximos',nearbySearch:'Buscar passeios próximos',historicCaveat:'Este é um registro histórico; a estrutura original pode não existir mais.',routeInMap:'A rota está no mapa. Use o Google Maps para navegação guiada.'
+    count:(n)=>`${n} elevadores no catálogo histórico`,year:'Ano',reference:'Estado de referência',access:'Acesso / região',geo:'Localização',geoDocumented:'Ponto documentado',geoUnknown:'Sem coordenadas verificadas',detail:'Ver detalhes',route:'Calcular rota a pé',google:'Abrir no Google Maps',viewPlace:'Ver localização',photoSource:'Foto: Wikipédia / Wikimedia Commons (origem e licença)',photoMissing:'Sem foto verificada',noResults:'Nenhum elevador com esses filtros.',noFavs:'Ainda não há favoritos. Toque no coração para salvar.',operational:'Em operação (referência)',closed:'Fora de serviço',historical:'Histórico / sem serviço',restricted:'Acesso restrito',referential:'Verificado em: 14/11/2026',coordsWarning:'O ponto representa uma estação ou referência publicada. Confirme a entrada exata no local.',cantRoute:'Não há coordenadas verificadas para navegar até este elevador.',serviceWarning:'Este elevador não consta como serviço público ativo. Você pode visitar a região, mas não presumir que ele funcione.',calculating:'Obtendo localização e calculando rota a pé...',gpsError:'Não foi possível obter sua localização. Ative a permissão ou use o Google Maps.',routeError:'Não foi possível calcular a rota a pé. Não desenharemos uma linha reta; abra o Google Maps.',routeFar:'Você está longe de Valparaíso. Use o Google Maps para planejar a viagem.',distance:'Distância',duration:'Tempo estimado',minutes:(n)=>`${n} min a pé`,pathInfo:'Rota aproximada a pé: confira cruzamentos, escadas e placas no local.',routeReady:'Rota a pé calculada',noSteps:'Rota encontrada. Siga a linha no mapa.',routeMap:'Rota da sua localização',locationOutside:'Você parece estar fora da região do mapa; vamos centralizar sua posição.',geoUnavailable:'A localização exige HTTPS ou localhost e permissão.',feedbackNoEmail:'Sua mensagem está pronta. Nenhum e-mail de suporte foi configurado: copie e envie ao desenvolvedor.',feedbackCopied:'Texto copiado.',feedbackCopyError:'Não foi possível copiar automaticamente. Selecione e copie o texto.',feedbackValidation:'Digite pelo menos oito caracteres.',feedbackNoLift:'Nenhum elevador específico',selectLift:'Selecionar elevador…',contactStatus:'Consultar o estado com a Ascenval',openSource:'Fonte do elevador',photoWiki:'Ver foto / artigo',mapUnavailable:'Não foi possível carregar o mapa. Verifique a conexão.',nearby:'Locais próximos',nearbySearch:'Buscar passeios próximos',historicCaveat:'Este é um registro histórico; a estrutura original pode não existir mais.',routeInMap:'A rota está no mapa. Use o Google Maps para navegação guiada.'
   }
 };
 
@@ -88,13 +88,14 @@ const $$ = (s) => [...document.querySelectorAll(s)];
 const byId = Object.fromEntries(LIFTS.map(x=>[x.id,x]));
 const readLocal = (key, fallback) => { try { const v=localStorage.getItem(key);return v === null ? fallback : JSON.parse(v); } catch {return fallback;} };
 const writeLocal = (key, val) => { try {localStorage.setItem(key, JSON.stringify(val));}catch{} };
+const UI_NEW = {"es": {"routeLoadingTitle": "Preparando tu ruta", "routeLoadingGPS": "Obteniendo ubicación GPS…", "routeLoadingNetwork": "Calculando recorrido peatonal…", "routeLoadingHint": "Autoriza la ubicación si tu navegador la solicita", "sourcesTitle": "Fuentes verificadas", "sourcesIntro": "Estados consultados en Ascenval y fotografías identificadas en Wikimedia Commons. Información referencial, no en vivo.", "sourcesAscenval": "Estados y cierres consultados el 14/11/2026", "sourcesCommons": "Fotografías: autores y licencias disponibles en cada archivo", "sourcesHistory": "Registro histórico de ascensores y fechas", "sourcesLibrary": "Fotografías y postales patrimoniales", "sourcesCaveat": "Las imágenes de ascensores desaparecidos pueden mostrar vestigios. No sustituimos fotos faltantes por imágenes inventadas.", "noPhoto": "No hay imagen disponible", "photoDescription": "Las fotografías identificadas se muestran desde Wikimedia Commons o desde archivos locales del proyecto. Si no cargan, aparece una imagen de respaldo, nunca una foto inventada."}, "en": {"routeLoadingTitle": "Preparing your route", "routeLoadingGPS": "Getting GPS location…", "routeLoadingNetwork": "Calculating walking route…", "routeLoadingHint": "Allow location when your browser asks", "sourcesTitle": "Verified sources", "sourcesIntro": "Operating status checked with Ascenval, photographs identified on Wikimedia Commons. Not live data.", "sourcesAscenval": "Status checked on November 14, 2026", "sourcesCommons": "Photography: author and license on each file page", "sourcesHistory": "Historic lifts and dates", "sourcesLibrary": "Historical photos and postcards", "sourcesCaveat": "Missing photos are never replaced with fabricated images.", "noPhoto": "No image available", "photoDescription": "Photos are loaded from Wikimedia Commons or from local project files. If unavailable, a local placeholder appears; no invented image is used."}, "pt": {"routeLoadingTitle": "Preparando a rota", "routeLoadingGPS": "Obtendo localização GPS…", "routeLoadingNetwork": "Calculando rota a pé…", "routeLoadingHint": "Autorize a localização se solicitado", "sourcesTitle": "Fontes verificadas", "sourcesIntro": "Estado consultado com a Ascenval e fotografias identificadas no Wikimedia Commons. Não é em tempo real.", "sourcesAscenval": "Estado verificado em 14/11/2026", "sourcesCommons": "Fotos: autores e licenças nas páginas dos arquivos", "sourcesHistory": "Catálogo histórico e datas", "sourcesLibrary": "Fotografias e cartões-postais históricos", "sourcesCaveat": "Não substituímos fotos ausentes por imagens inventadas.", "noPhoto": "Imagem não disponível", "photoDescription": "Fotos identificadas vêm do Wikimedia Commons ou dos arquivos locais. Em caso de erro, exibimos um marcador, nunca uma foto inventada."}, "de": {"routeLoadingTitle": "Route wird vorbereitet", "routeLoadingGPS": "GPS-Standort wird ermittelt…", "routeLoadingNetwork": "Fußweg wird berechnet…", "routeLoadingHint": "Bitte Standortzugriff erlauben", "sourcesTitle": "Geprüfte Quellen", "sourcesIntro": "Betriebsstatus laut Ascenval; Fotos von Wikimedia Commons. Keine Echtzeitdaten.", "sourcesAscenval": "Status geprüft am 14.11.2026", "sourcesCommons": "Fotos: Autoren und Lizenzen in den Dateien", "sourcesHistory": "Historische Aufzüge und Daten", "sourcesLibrary": "Historische Fotos und Postkarten", "sourcesCaveat": "Fehlende Fotos werden nicht erfunden.", "noPhoto": "Kein Bild verfügbar", "photoDescription": "Identifizierte Fotos stammen aus Wikimedia Commons oder lokalen Dateien. Bei Fehlern zeigen wir ein Platzhalterbild, kein erfundenes Foto."}, "it": {"routeLoadingTitle": "Preparazione del percorso", "routeLoadingGPS": "Rilevamento GPS…", "routeLoadingNetwork": "Calcolo percorso a piedi…", "routeLoadingHint": "Autorizza l’accesso alla posizione", "sourcesTitle": "Fonti verificate", "sourcesIntro": "Stato verificato con Ascenval; fotografie da Wikimedia Commons. Non sono dati in tempo reale.", "sourcesAscenval": "Stato verificato il 14/11/2026", "sourcesCommons": "Foto: autori e licenze nelle relative schede", "sourcesHistory": "Ascensori storici e date", "sourcesLibrary": "Fotografie e cartoline storiche", "sourcesCaveat": "Non sostituiamo foto mancanti con immagini inventate.", "noPhoto": "Nessuna immagine disponibile", "photoDescription": "Le foto identificate provengono da Wikimedia Commons o dai file locali. In caso di errore mostriamo un segnaposto, mai una foto inventata."}};
 let language = ['es','en','pt','de','it'].includes(readLocal('av-lang','es')) ? readLocal('av-lang','es') : 'es';
 let dark = !!readLocal('av-dark',false);
 let favorites = new Set((readLocal('av-favs',[])||[]).filter(id=>byId[id]));
 let filter='all';
 let map, markerLayer, userMarker, routeLayer, toastTimer;
 let userCoords=null, activeLift=null;
-const photos = new Map();
+
 // Evita solicitar 30 fotografías a Wikipedia al mismo tiempo: se descargan al entrar en pantalla.
 const photoObserver = typeof IntersectionObserver !== 'undefined'
   ? new IntersectionObserver((entries, observer) => {
@@ -106,7 +107,7 @@ const photoObserver = typeof IntersectionObserver !== 'undefined'
     }, {rootMargin:'220px'})
   : null;
 
-function t(key,...args){const v=TRANSLATIONS[language][key] ?? TRANSLATIONS.es[key] ?? key;return typeof v==='function'?v(...args):v;}
+function t(key,...args){const v=UI_NEW[language]?.[key] ?? TRANSLATIONS[language][key] ?? TRANSLATIONS.es[key] ?? key;return typeof v==='function'?v(...args):v;}
 function escapeHTML(s){return String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');}
 const knownCoords=(lift)=>Number.isFinite(lift.lat)&&Number.isFinite(lift.lng);
 const statusLabel=(s)=>t({operativo:'operational',cerrado:'closed',historico:'historical',restringido:'restricted'}[s]);
@@ -137,8 +138,8 @@ function setTheme(on){dark=on;document.body.classList.toggle('dark',dark);writeL
 function buildCard(lift){
   const saved=favorites.has(lift.id);
   const element=document.createElement('article');element.className='lift-card';
-  element.innerHTML=`<div class="photo-wrap" data-photo="${escapeHTML(lift.id)}"><div class="photo-empty" aria-label="${escapeHTML(t('photoMissing'))}">▧</div><span class="status-pill ${lift.status}">${escapeHTML(statusLabel(lift.status))}</span><button class="heart ${saved?'active':''}" aria-label="${saved?'Quitar de favoritos':'Guardar favorito'}" data-favorite="${lift.id}">${saved?'♥':'♡'}</button></div>
-  <div class="card-body"><h3>Ascensor ${escapeHTML(lift.name)}</h3><p class="card-sub">📍 ${escapeHTML(lift.sector)}${lift.year?' · '+lift.year:''}</p><p class="card-description">${escapeHTML(descriptionFor(lift))}</p><div class="card-foot"><span class="muted mini">${PHOTO_FILES[lift.id]?.length ? '📸 '+PHOTO_FILES[lift.id].length+' '+escapeHTML(t('photoCount')) : (PHOTO_ARCHIVE_LINKS[lift.id]?.length?'📚 Archivo histórico':(knownCoords(lift)?'✓ '+escapeHTML(t('geoDocumented')):'⚠ '+escapeHTML(t('geoUnknown'))))}</span><button class="text-button" data-detail="${lift.id}">${escapeHTML(t('detail'))} →</button></div><div class="card-actionbar"><button class="card-info-btn" data-detail="${lift.id}">${escapeHTML(t('detail'))}</button>${knownCoords(lift)?`<button class="card-route-btn" data-walk="${lift.id}">↗ ${escapeHTML(t('quickRoute'))}</button>`:''}</div></div>`;
+  element.innerHTML=`<div class="photo-wrap" data-photo="${escapeHTML(lift.id)}"><img class="photo-fallback" src="./media/photos/no-disponible.png" alt="${escapeHTML(t('noPhoto'))}"><span class="status-pill ${lift.status}">${escapeHTML(statusLabel(lift.status))}</span><button class="heart ${saved?'active':''}" aria-label="${saved?'Quitar de favoritos':'Guardar favorito'}" data-favorite="${lift.id}">${saved?'♥':'♡'}</button></div>
+  <div class="card-body"><h3>Ascensor ${escapeHTML(lift.name)}</h3><p class="card-sub">📍 ${escapeHTML(lift.sector)}${lift.year?' · '+lift.year:''}</p><p class="card-description">${escapeHTML(descriptionFor(lift))}</p><div class="card-foot"><span class="muted mini">${hasRealPhoto(lift.id) ? '📸 '+(PHOTO_FILES[lift.id]?.filter(file => typeof file === 'string' || !file.src?.includes('no-disponible.png')).length || 0)+' '+escapeHTML(t('photoCount')) : (knownCoords(lift)?'✓ '+escapeHTML(t('geoDocumented')):'⚠ '+escapeHTML(t('geoUnknown')))}</span><button class="text-button" data-detail="${lift.id}">${escapeHTML(t('detail'))} →</button></div><div class="card-actionbar"><button class="card-info-btn" data-detail="${lift.id}">${escapeHTML(t('detail'))}</button>${knownCoords(lift)?`<button class="card-route-btn" data-walk="${lift.id}">↗ ${escapeHTML(t('quickRoute'))}</button>`:''}</div></div>`;
   if (photoObserver) photoObserver.observe(element.querySelector('.photo-wrap'));
   else loadPhoto(lift,element.querySelector('.photo-wrap'));
   return element;
@@ -171,48 +172,36 @@ function showView(id){
   }
 }
 
-function photoURL(lift){
-  if (PHOTO_FILES[lift.id]?.length) return Promise.resolve(photoImage(PHOTO_FILES[lift.id][0], 820));
-  if(photos.has(lift.id))return photos.get(lift.id);
-  const promise=(async()=>{
-    if(lift.id==='san-juan'||!lift.wiki)return null;
-    const url=new URL('https://es.wikipedia.org/w/api.php');
-    url.searchParams.set('action','query');url.searchParams.set('format','json');url.searchParams.set('redirects','1');url.searchParams.set('prop','pageimages');url.searchParams.set('pithumbsize','920');url.searchParams.set('titles',lift.wiki);url.searchParams.set('origin','*');
-    try{
-      const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),8000);
-      const response=await fetch(url,{signal:controller.signal});clearTimeout(timeout);
-      if(!response.ok)throw new Error('Wikipedia no disponible');
-      const json=await response.json();
-      const page=Object.values(json.query?.pages||{})[0];
-      // Si el título buscado no existe o no tiene imagen, no se sustituye por una imagen falsa.
-      return page?.thumbnail?.source?.startsWith('https://upload.wikimedia.org/')?page.thumbnail.source:null;
-    }catch{return null;}
-  })();
-  photos.set(lift.id,promise);return promise;
-}
 function loadPhoto(lift,container){
-  photoURL(lift).then(url=>{
-    if(!url||!container.isConnected)return;
-    const image=document.createElement('img');image.className='lift-photo';image.alt=`Ascensor ${lift.name} — imagen publicada en Wikipedia`;
-    image.loading='lazy';image.decoding='async';image.referrerPolicy='no-referrer';
-    image.onerror=()=>image.remove();
-    image.src=url;
-    const placeholder=container.querySelector('.photo-empty');
-    if(placeholder){container.insertBefore(image,placeholder);image.onload=()=>placeholder.remove();}
-  });
-}
-
-function archiveLinksMarkup(lift){
-  const references = PHOTO_ARCHIVE_LINKS[lift.id] || [];
-  if (!references.length) return '';
-  const intro = language==='en' ? 'Verified external historical records (some original images are no longer online)' :
-    language==='pt' ? 'Registros históricos externos; algumas imagens originais não estão mais disponíveis' :
-    language==='de' ? 'Externe historische Quellen; manche Originalbilder sind nicht mehr verfügbar' :
-    language==='it' ? 'Archivi storici esterni; alcune immagini originali non sono più disponibili' :
-    'Archivos históricos externos (algunas fotografías originales ya no están disponibles)';
-  return `<div class="archive-links"><p class="mini muted">📚 ${escapeHTML(intro)}</p>${references.map(ref=>
-    `<a href="${escapeHTML(ref.url)}" target="_blank" rel="noopener noreferrer">↗ ${escapeHTML(ref.label)}</a>`
-  ).join('')}</div>`;
+  if (!container || !container.isConnected) return;
+  const choices=(PHOTO_FILES[lift.id] || []).filter(file => !photoImage(file, 820).includes('no-disponible.png'));
+  const backup=container.querySelector('.photo-fallback');
+  // Las fotografías remotas pueden fallar por red o restricciones: probar el siguiente archivo verificado.
+  const tryChoice=(i)=>{
+    if(i>=choices.length || !container.isConnected) return;
+    const photo=choices[i], url=photoImage(photo, 800);
+    if(!url){tryChoice(i+1);return;}
+    const img=new Image();img.className='lift-photo';img.alt=`Ascensor ${lift.name}`;
+    // La tarjeta ya se ha cargado de forma diferida con IntersectionObserver.
+    // NUNCA usar loading='lazy' en una imagen que todavía no está insertada:
+    // algunos navegadores no la descargan hasta insertarla, causando un bloqueo.
+    img.loading='eager';img.decoding='async';img.referrerPolicy='no-referrer';
+    img.onload=()=>{
+      if(container.isConnected && img.naturalWidth>0){
+        container.insertBefore(img,backup||container.firstChild);
+        backup?.remove();
+      }
+    };
+    img.onerror=()=>{
+      const alternate=photoAlternate(photo,800);
+      if(alternate && alternate!==img.src){
+        img.onerror=()=>tryChoice(i+1);
+        img.src=alternate;
+      } else tryChoice(i+1);
+    };
+    img.src=url;
+  };
+  tryChoice(0);
 }
 
 function renderGallery(lift){
@@ -220,11 +209,7 @@ function renderGallery(lift){
   if(!container)return;
   const files=PHOTO_FILES[lift.id] || [];
   if (!files.length){
-    container.innerHTML=`<div class="gallery-no-images"><span class="photo-empty">▧</span><p>${escapeHTML(t('galleryNoPhotos'))}</p></div>`;
-    container.insertAdjacentHTML('beforeend', archiveLinksMarkup(lift));
-    // Solo usar imagen automática de Wikipedia cuando NO hay un archivo histórico
-    // específico: evita que se muestre otro ascensor como si fuera Ramaditas o Delicias.
-    if (!(PHOTO_ARCHIVE_LINKS[lift.id]?.length)) loadPhoto(lift, container);
+    container.innerHTML=`<div class="gallery-no-images"><img src="./media/photos/no-disponible.png" alt="${escapeHTML(t('noPhoto'))}"></div>`;
     return;
   }
   let selected=0;
@@ -238,21 +223,38 @@ function renderGallery(lift){
     <div class="gallery-thumbnails" id="galleryThumbnails"></div>
     <a id="galleryPhotoCredit" class="gallery-credit" target="_blank" rel="noopener noreferrer">↗ ${escapeHTML(t('gallerySource'))}</a>`;
   const main=$('#galleryMainImage');const thumbs=$('#galleryThumbnails');
+  if(files.length===1){container.querySelector('.gallery-prev').hidden=true;container.querySelector('.gallery-next').hidden=true;thumbs.hidden=true;}
   files.forEach((file,i)=>{
     const button=document.createElement('button');button.type='button';button.className='gallery-thumb';
     button.setAttribute('aria-label',`Foto ${i+1} de ${files.length}`);
-    const img=document.createElement('img');img.src=photoImage(file, 220);img.alt=`Ascensor ${lift.name}: foto ${i+1}`;img.loading='lazy';
+    const img=document.createElement('img');img.src=photoImage(file, 220);img.alt=`Ascensor ${lift.name}: foto ${i+1}`;img.loading='lazy';img.onerror=()=>{
+      const alternate=photoAlternate(file,220);
+      img.onerror=()=>{img.onerror=null;img.src='./media/photos/no-disponible.png';};
+      img.src=alternate || './media/photos/no-disponible.png';
+    };
     button.append(img);button.addEventListener('click',()=>choose(i));thumbs.append(button);
   });
   function choose(i){
     selected=(i+files.length)%files.length;
     const file=files[selected];
+    $('#galleryCounter').hidden=photoImage(file).includes('no-disponible.png');
     $('#galleryError').hidden=true;main.style.visibility='visible';
     main.alt=`Ascensor ${lift.name} - fotografía ${selected+1} de ${files.length}`;
-    main.src=photoImage(file, 1100);
-    main.onerror=()=>{main.style.visibility='hidden';$('#galleryError').hidden=false;};
+    const showMissing=()=>{
+      main.onerror=null;
+      main.src='./media/photos/no-disponible.png';
+      $('#galleryCounter').hidden=true;
+      $('#galleryError').hidden=true;
+      const credit=$('#galleryPhotoCredit');credit.hidden=true;credit.removeAttribute('href');
+    };
+    main.onerror=()=>{
+      const alternate=photoAlternate(file,800);
+      main.onerror=showMissing;
+      main.src=alternate || './media/photos/no-disponible.png';
+    };
+    main.src=photoImage(file, 800) || './media/photos/no-disponible.png';
     $('#galleryCounter').textContent=`${selected+1} / ${files.length}`;
-    const creditHref = photoFilePage(file);
+    const creditHref = photoImage(file).includes('no-disponible.png') ? '' : photoFilePage(file);
     const creditEl = $('#galleryPhotoCredit');
     if (creditHref) {
       creditEl.href = creditHref;
@@ -286,7 +288,7 @@ function renderDetail(lift){
     </div>
     <div class="detail-actions"><a class="soft-btn" href="${escapeHTML(nearbyUrl(lift))}" target="_blank" rel="noopener noreferrer">${escapeHTML(t('nearbySearch'))}</a>
     <a class="soft-btn" href="mailto:contacto@ascenval.cl?subject=${encodeURIComponent(`Consulta sobre Ascensor ${lift.name} de Valparaíso`)}">${escapeHTML(t('contactStatus'))}</a></div>
-    <p class="source-row">${escapeHTML(t('referential'))} · <a target="_blank" rel="noopener noreferrer" href="${escapeHTML(lift.reference)}">${escapeHTML(t('openSource'))}</a> · <a target="_blank" rel="noopener noreferrer" href="${escapeHTML(wikiUrl(lift))}">${escapeHTML(t('photoWiki'))}</a></p>
+    <p class="source-row">${escapeHTML(t('referential'))} · <a target="_blank" rel="noopener noreferrer" href="${escapeHTML(lift.reference)}">${escapeHTML(t('openSource'))}</a></p>
     <div id="routeDetails" class="details-routing hidden"></div>
   </div>`;
   renderGallery(lift);
@@ -338,10 +340,12 @@ function haversine(a,b){
 
 async function calculateWalkingRoute(lift){
   if(!knownCoords(lift)){toast(t('cantRoute'));return;}
-  toast(t('calculating'));
+  setRouteLoading(true,'gps');
+  try {
   let from;
   try{from=await locate();}catch{toast(t('gpsError'));return;}
   if(haversine(from,{lat:lift.lat,lng:lift.lng})>35){toast(t('routeFar'));return;}
+  setRouteLoading(true,'network');
   const data={locations:[{lat:from.lat,lon:from.lng},{lat:lift.lat,lon:lift.lng}],costing:'pedestrian',format:'osrm',shape_format:'geojson',language:language==='pt'?'pt-BR':language==='en'?'en-US':'es-ES',units:'kilometers'};
   try{
     const url=`${VALHALLA_URL}?json=${encodeURIComponent(JSON.stringify(data))}`;
@@ -369,6 +373,7 @@ async function calculateWalkingRoute(lift){
     const link=document.createElement('a');link.href=gmapsUrl(lift,from);link.target='_blank';link.rel='noopener noreferrer';link.textContent=t('google');link.className='soft-btn';info.append(link);
     toast(t('routeInMap'));
   }catch(err){console.warn('Error al obtener ruta peatonal:',err);toast(t('routeError'));}
+  } finally {setRouteLoading(false);}
 }
 
 function renderRouteChoices(){
@@ -437,7 +442,7 @@ async function handleFeedback(event){
       try { response=await fetch(FORM_ENDPOINT.trim(),{method:'POST',body:formData,headers:{Accept:'application/json'},signal:controller.signal}); }
       finally {clearTimeout(timer);}
       if (!response.ok) throw new Error(`Formspree respondió ${response.status}`);
-      $('#feedbackForm').reset();output.textContent=t('feedbackSent');toast(t('feedbackSent'));
+      $('#feedbackForm').reset();paintStars(0);output.textContent=t('feedbackSent');toast(t('feedbackSent'));
     }catch(error){console.warn('Formspree:',error);output.textContent=t('feedbackFailed');toast(t('feedbackFailed'));}
     finally{submit.disabled=false;submit.textContent=t('feedbackPrepare');}
   }else if (SUPPORT_EMAIL.trim() && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(SUPPORT_EMAIL.trim())){
@@ -446,6 +451,43 @@ async function handleFeedback(event){
     output.textContent=t('feedbackMailOpened');
   }else{
     output.textContent=t('feedbackNeedsSetup');toast(t('feedbackNeedsSetup'));
+  }
+}
+
+// La valoración ilumina todas las estrellas hasta el número elegido.
+function selectedRating(){return Number($('#feedbackForm input[name="rating"]:checked')?.value || 0);}
+function paintStars(n){
+  $$('.stars .star-option').forEach(el=>{
+    const on=Number(el.querySelector('input').value)<=n;
+    el.classList.toggle('is-filled',on);
+    el.setAttribute('aria-label',`${el.querySelector('input').value} de 5 estrellas`);
+  });
+}
+const stars=$('.stars');
+stars.addEventListener('change',()=>paintStars(selectedRating()));
+stars.querySelectorAll('.star-option').forEach(option=>{
+  option.addEventListener('mouseenter',()=>paintStars(Number(option.querySelector('input').value)));
+  option.addEventListener('focusin',()=>paintStars(Number(option.querySelector('input').value)));
+});
+stars.addEventListener('mouseleave',()=>paintStars(selectedRating()));
+stars.addEventListener('focusout',e=>{if(!stars.contains(e.relatedTarget))paintStars(selectedRating());});
+
+function home(){
+  if($('#detailDialog').open)closeDetail();
+  $('#search').value='';filter='all';
+  $$('.chip').forEach(chip=>chip.classList.toggle('selected',chip.dataset.filter==='all'));
+  renderCards();showView('catalog');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+$('#brandHome').addEventListener('click',home);
+
+function setRouteLoading(visible,phase='gps'){
+  const overlay=$('#routeLoading');
+  overlay.classList.toggle('hidden',!visible);
+  if(visible){
+    $('#routeLoadingTitle').textContent=t('routeLoadingTitle');
+    $('#routeLoadingText').textContent=t(phase==='network'?'routeLoadingNetwork':'routeLoadingGPS');
+    overlay.setAttribute('aria-label',t('routeLoadingTitle'));
   }
 }
 

@@ -1,3 +1,29 @@
+## Versión 9 — Ajuste de fotos históricas (14/11/2026)
+
+- **Ramaditas** y **Delicias**: reemplazadas las miniaturas equivocadas de YouTube por las referencias históricas tomadas de las capturas enviadas por el usuario, guardadas como archivos locales y **sin enlaces de imagen**.
+- Se conservan Arrayán, Santo Domingo y las demás mejoras de la V8.
+- Las fotografías de Ramaditas/Delicias son de referencia: **identificación original y derechos pendientes de confirmar** antes de una difusión pública definitiva. Consulta `REFERENCIAS_VISUALES_V9.md`.
+- Servicio de caché actualizado a v9.
+
+## Versión 7 — Reparación de fotografías (14/11/2026)
+
+- Se corrigió una regresión introducida en V6: el código esperaba a que cargara una imagen diferida aún no insertada en el DOM. Esa configuración podía impedir que apareciera cualquier fotografía en las tarjetas.
+- La carga diferida ahora se controla exclusivamente mediante `IntersectionObserver`, y las imágenes ya seleccionadas cargan con `loading="eager"` para evitar el bloqueo.
+- Se restableció la URL `Special:FilePath` de Wikimedia Commons como opción principal y una miniatura directa como alternativa.
+- Se conservaron las nueve fotografías históricas incluidas en el ZIP, con copia local independiente de servicios externos.
+- En la V7 se actualizó el Service Worker a caché v7; en la V9 la caché pasa a v9 para distribuir los nuevos archivos.
+- **Ojo:** las imágenes de Wikimedia que NO están incluidas físicamente en el ZIP dependen de acceso a Commons. Algunas fotos/archivos podrían desaparecer o estar limitados por ese servicio.
+
+### Para actualizar en Netlify
+
+1. Guarda la carpeta publicada anterior como respaldo. Descomprime esta versión 7.
+2. Entra a tu proyecto Netlify → Deploys y sube **la carpeta completa** que contiene `index.html`, no solo `index.html`.
+3. Después de publicado el nuevo despliegue, abre el enlace. En Chrome Windows, pulsa `Ctrl + Shift + R`.
+4. Si usas la PWA instalada, cierra y vuelve a abrirla. Si persiste la versión antigua, entra a DevTools → Application → Service Workers → Unregister; recarga la web y vuelve a instalarla si corresponde.
+5. Prueba las tarjetas «La Cruz», «Hospital Van Buren», «Panteón» y «Concepción». Las tres primeras tienen imagen **local incluida**: deben verse aunque Wikimedia Commons no responda.
+
+---
+
 # Ascensores de Valparaíso — aplicación web completa
 
 Proyecto educativo e independiente. **Versión del catálogo: 2 de noviembre de 2026.**
@@ -21,9 +47,9 @@ Esta aplicación no utiliza Thunkable, licencias premium, claves de pago ni una 
 ## Novedades de la versión 2
 
 - **Diseño parecido a una aplicación móvil:** menú inferior fijo en celular, botones grandes, azul marino, coral y blanco.
-- **Galerías de fotografías reales:** 15 ascensores tienen cuatro archivos identificados de Wikimedia Commons, con flechas, miniaturas y vínculo al archivo original para consultar créditos/licencia. Para los registros sin galería se mantiene el intento de una imagen de Wikipedia, sin inventar fotos.
+- **Galerías de fotografías reales:** 15 ascensores tienen cuatro archivos identificados de Wikimedia Commons, con flechas, miniaturas y vínculo al archivo original para consultar créditos/licencia. Para los registros sin fotografía identificada se muestra un aviso local «No hay imagen disponible».
 - **Comentarios por correo:** formulario preparado para enviar a Formspree una vez que pegues tu enlace real en `config.js`. Lee **`CONFIGURAR_CORREO.md`**.
-- Las fotos se descargan desde Wikimedia al abrir la página: **necesitas Internet**; no se incluyen copias de los archivos fotográficos en el ZIP.
+- Las fotos de Wikimedia Commons se cargan desde Internet. Las imágenes históricas locales y el marcador de ausencia de imagen sí se incluyen en el ZIP.
 
 ## 2. Estructura del proyecto
 
@@ -132,9 +158,9 @@ Luego dibuja en Leaflet **únicamente la geometría de la ruta recibida**, no un
 
 Se configuraron **60 archivos fotográficos identificados de Wikimedia Commons**: cuatro por cada uno de los 15 ascensores del listado `PHOTO_FILES` en `photos.js`. El catálogo usa la primera foto como portada, y en la ficha se incluyen una galería de cuatro fotos, flechas para pasar imágenes, miniaturas y enlace al **archivo específico en Wikimedia**, donde constan el autor y las condiciones de licencia. Se incluyeron fotos de los siete ascensores con servicio referencial y de Polanco, Artillería, Villaseca, Mariposas, Florida, Lecheros, Larraín y Monjas.
 
-Las fotos se consultan en línea con `Special:FilePath` de Wikimedia Commons. La carga puede demorar o fallar por conectividad, límites o cambios de archivos. No se generan imágenes con IA ni se sustituye la foto de un ascensor por otra cualquiera.
+Las fotos en línea se consultan con miniaturas directas de `upload.wikimedia.org`. La carga puede demorar o fallar por conectividad, límites o cambios de archivos. No se generan imágenes con IA ni se sustituye la foto de un ascensor por otra cualquiera.
 
-Para los otros registros del catálogo se intenta obtener una imagen identificada de Wikipedia; si no existe, se muestra un aviso de falta de fotografía. **No todas las fotos se pudieron probar descargándolas desde este entorno**: prueba las galerías con Internet en tu navegador. Comprueba los créditos y licencias individualmente antes de redistribuir fotografías fuera de Wikimedia.
+Para los otros registros del catálogo se muestran las fotos históricas locales cuando están disponibles o la imagen «No hay imagen disponible». **No todas las fotos se pudieron probar descargándolas desde este entorno**: prueba las galerías con Internet en tu navegador. Comprueba los créditos y licencias individualmente antes de redistribuir fotografías fuera de Wikimedia.
 
 ## 9. Estados y coordenadas
 
@@ -176,10 +202,14 @@ También se recomienda verificar manualmente en un celular real: permisos GPS, r
 
 Este proyecto es educativo, no oficial ni afiliado a la Municipalidad de Valparaíso, Ascenval, Wikipedia u OpenStreetMap. No reemplaza fuentes oficiales de horarios, tarifas, accesos ni disponibilidad en tiempo real.
 
-## Actualización versión 4 - imágenes de Santo Domingo, Ramaditas y Delicias
+## Mejoras versión 6 (noviembre 2026)
 
-Se incorporó una fotografía enlazada de **Santo Domingo** al catálogo y a la galería de detalle. Su origen aparece en `FUENTES_VISUALES_V4.md`.
+- Logo en el encabezado: vuelve al inicio y restablece el listado de ascensores.
+- Pantalla de carga visible durante la obtención del GPS y cálculo de rutas.
+- Las estrellas se iluminan acumulativamente de 1 a 5.
+- Fotografías: URLs directas de miniaturas Wikimedia Commons para los archivos identificados; fotos históricas locales y respaldo local «No hay imagen disponible» ante errores de red.
+- Se incorporaron referencias fotográficas de Bellavista y Merced. En versiones posteriores se añadieron archivos locales para Arrayán y Santo Domingo; Ramaditas y Delicias muestran ahora referencias visuales aportadas por el usuario. Ver `REFERENCIAS_VISUALES_V9.md`.
+- Sección «Fuentes verificadas» y fecha referencial revisada con Ascenval al 14 de noviembre de 2026.
+- Service Worker actualizado para priorizar recursos nuevos en publicaciones sucesivas.
 
-Para **Ramaditas** y **Delicias** se añadieron accesos a archivos patrimoniales externos desde las fichas. No se simula una foto: sus archivos de imagen originales están alojados en servidores antiguos que ya no entregan los archivos. Antes de publicar imágenes descargadas de esos archivos hay que verificar autor y permiso.
-
-Si ves una versión antigua al abrir con Live Server, presiona Ctrl+Shift+R. La PWA usa una caché actualizada `ascensores-valparaiso-v4`.
+**Advertencia:** Las fotografías de Wikimedia Commons se cargan en línea, no están descargadas dentro del ZIP. Si el proveedor o la red impide descargarlas, aparece el marcador local. Prueba el sitio publicado en HTTPS y un navegador real.

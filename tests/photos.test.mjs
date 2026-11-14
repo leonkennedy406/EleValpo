@@ -1,35 +1,51 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {existsSync} from 'node:fs';
+import {fileURLToPath} from 'node:url';
+import {dirname, join} from 'node:path';
 import { LIFTS } from '../data.js';
-import { PHOTO_FILES, PHOTO_ARCHIVE_LINKS, photoFilePage, photoImage, commonsFilePage, commonsImage } from '../photos.js';
+import { PHOTO_FILES, COMMONS_HASHES, hasRealPhoto, photoFilePage, photoImage, photoAlternate, commonsFilePage, commonsImage, commonsThumb } from '../photos.js';
+const base=dirname(fileURLToPath(import.meta.url));
 
-test('15 galerías originales mantienen al menos cuatro referencias fotográficas', () => {
-  const curated=Object.entries(PHOTO_FILES).filter(([,files])=>files.length>=4);
-  assert.ok(curated.length>=15);
-  const known = new Set(LIFTS.map(x=>x.id));
-  for (const [id, files] of Object.entries(PHOTO_FILES)) {
-    assert.ok(known.has(id), `Ascensor desconocido: ${id}`);
-    assert.ok(files.length>0, `No hay imágenes en ${id}`);
-    for(const file of files){
-      assert.ok(typeof file==='string' || (file?.src && file?.page), `Referencia inválida: ${id}`);
-    }
+test('Cada uno de los 30 ascensores tiene foto o imagen local de respaldo',()=>{
+ const known=new Set(LIFTS.map(l=>l.id));
+ assert.equal(Object.keys(PHOTO_FILES).length,30);
+ for(const [id,files] of Object.entries(PHOTO_FILES)){
+  assert.ok(known.has(id));assert.ok(files.length>=1);
+  for(const file of files){
+   if(typeof file==='string'){
+    assert.ok(COMMONS_HASHES[file],`Falta hash de ${file}`);
+    assert.ok(commonsImage(file,800).startsWith('https://commons.wikimedia.org/wiki/Special:FilePath/'));
+    assert.ok(commonsThumb(file,800).startsWith('https://upload.wikimedia.org/wikipedia/commons/thumb/'));
+   }else{
+    assert.ok(file.src);
+    if(file.src.startsWith('media/')) assert.ok(existsSync(join(base,'..',file.src)),`No existe ${file.src}`);
+    else assert.ok(file.src.startsWith('https://'));
+   }
   }
+ }
 });
 
-test('Tres ascensores nuevos cuentan con enlaces de archivo verificables',()=>{
-  for(const id of ['santo-domingo','ramaditas','delicias']){
-    assert.ok(PHOTO_ARCHIVE_LINKS[id].length>0);
-    assert.ok(PHOTO_ARCHIVE_LINKS[id].every(x=>x.url.startsWith('https://')));
-  }
-  assert.equal(PHOTO_FILES['santo-domingo'].length,1);
-  assert.ok(!PHOTO_FILES['ramaditas']);
-  assert.ok(!PHOTO_FILES['delicias']);
+test('Galerías originales contienen cuatro o más fotografías enumeradas',()=>{
+ assert.ok(Object.values(PHOTO_FILES).filter(a=>a.length>=4).length>=15);
 });
 
-test('Enlaces de Wikimedia Commons y fotos vinculadas preservan su fuente',()=>{
-  const file='Ascensor Reina Victoria, Valparaíso 20230902.jpg';
-  assert.ok(commonsFilePage(file).includes('Reina_Victoria%2C_Valpara%C3%ADso'));
-  assert.ok(commonsImage(file,820).includes('width=820'));
-  assert.equal(photoFilePage(PHOTO_FILES['santo-domingo'][0]),PHOTO_FILES['santo-domingo'][0].page);
-  assert.equal(photoImage(PHOTO_FILES['santo-domingo'][0]),PHOTO_FILES['santo-domingo'][0].src);
+test('Bellavista, Merced y los cuatro ascensores actualizados tienen imagen propia sin enlaces al abrirla',()=>{
+ for(const id of ['bellavista','merced','ramaditas','delicias','santo-domingo','arrayan']){
+  assert.equal(hasRealPhoto(id),true,`${id}: debe tener foto`);
+ }
+ for(const id of ['ramaditas','delicias','santo-domingo','arrayan']){
+  const file=PHOTO_FILES[id][0];
+  assert.match(photoImage(file),/^media\/photos\//);
+  assert.equal(photoFilePage(file),'',`${id} no debe abrir un enlace al seleccionar la imagen`);
+  assert.ok(existsSync(join(base,'..',file.src)),`Falta archivo local ${file.src}`);
+ }
+});
+
+test('Enlaces directos de miniaturas y fuentes de Wikimedia Commons',()=>{
+ const file='Ascensor Reina Victoria, Valparaíso 20230902.jpg';
+ assert.ok(commonsFilePage(file).includes('Reina_Victoria%2C_Valpara%C3%ADso'));
+ assert.match(commonsImage(file,820),/Special:FilePath\/Ascensor_Reina_Victoria/);
+ assert.match(photoAlternate(file,820),/\/800px-Ascensor_Reina_Victoria/);
+ assert.equal(photoImage(file),commonsImage(file));
 });

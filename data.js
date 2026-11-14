@@ -1,5 +1,5 @@
 // Catálogo patrimonial de 30 ascensores documentados en Valparaíso.
-// Estado: referencia consultada hasta 2026-11-02. NO es telemetría en tiempo real.
+// Estado: referencia consultada hasta 2026-11-14. NO es telemetría en tiempo real.
 // Coordenadas: solo se muestran las que tienen referencia geográfica publicada.
 // En algunos casos son estaciones/puntos del conjunto, NO puertas de acceso verificadas en terreno.
 
@@ -14,7 +14,7 @@ export const SOURCES = {
 
 const lift = (id, name, sector, status, lat = null, lng = null, data = {}) => ({
   id, name, sector, status, lat, lng,
-  statusDate: '2026-11-02',
+  statusDate: '2026-11-14',
   reference: data.reference || SOURCES.ascenval,
   wiki: data.wiki || `Ascensor_${name.replaceAll(' ', '_')}`,
   description: data.description || {
@@ -94,4 +94,4 @@ export const LIFTS = [
   lift('perdices', 'Perdices', 'Cerro Las Perdices', 'historico', null, null, {year:1931, reference:SOURCES.historic})
 ];
 
-export const REFERENCE_DATE = '2026-11-02';
+export const REFERENCE_DATE = '2026-11-14';
