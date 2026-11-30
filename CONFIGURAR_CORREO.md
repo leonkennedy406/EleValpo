@@ -1,65 +1,61 @@
-# Cómo recibir comentarios de la aplicación en tu correo
+# Correo y Formspree — Ascensores de Valparaíso, versión 10
 
-La app ahora incluye un formulario con nombre opcional, correo del visitante, motivo, ascensor, valoración y comentario. **Para que funcione el botón Enviar comentario necesitas configurar Formspree.** No requiere programar un servidor y evita hacer público tu correo en el código de la web.
+La versión 10 **ya trae configurado** el enlace indicado por el dueño del proyecto:
 
-## Paso 1: Crea tu cuenta
+```js
+export const FORM_ENDPOINT = 'https://formspree.io/f/maeegnqo';
+export const SUPPORT_EMAIL = '';
+```
 
-1. Abre https://formspree.io/.
-2. Selecciona la opción de registro (*Get Started* / *Sign Up*) y crea una cuenta con **el correo en el que quieres recibir las notificaciones**.
-3. Revisa tu bandeja de entrada (y Spam si no aparece) y confirma el correo si el servicio lo solicita.
+- `FORM_ENDPOINT` es la dirección pública a la que se envía el formulario mediante `fetch`.
+- `SUPPORT_EMAIL` es el **correo real donde deseas recibir mensajes por el plan B**. Este dato no se puede deducir de la URL de Formspree. Debes poner tu dirección, por ejemplo:
 
-## Paso 2: Crea un formulario
+```js
+export const SUPPORT_EMAIL = 'tucorreo@ejemplo.com';
+```
 
-1. En el panel de Formspree busca **New Form** (puede mostrarse mediante el botón `+`).
-2. Nómbralo **Comentarios Ascensores**.
-3. Selecciona o confirma el correo de destino que usará Formspree.
-4. Abre el formulario y busca la sección **Integration** (Integración).
-5. Copia la URL que te muestran como *Form Endpoint*. Tendrá este aspecto:
+Usa tu dirección real, no el ejemplo. Una vez publicado, el destinatario del plan B es visible en el código web. Puedes usar una cuenta exclusiva para este proyecto.
 
-   `https://formspree.io/f/xxxxxxxx`
+## Comprueba que Formspree funciona
 
-   Es un ejemplo: **no copies esta URL como si fuera tuya**.
+1. Entra a https://formspree.io/ e inicia sesión con la cuenta que administra el formulario `maeegnqo`.
+2. Abre el formulario y comprueba que ese ID corresponde a **Comentarios Ascensores** y que está habilitado.
+3. Revisa el correo de destino y las **notificaciones por correo electrónico** en las opciones de Formspree.
+4. Publica esta versión en Netlify con HTTPS, abre el sitio real desde un navegador y entra a **Más → Ayuda y comentarios**.
+5. Rellena tu nombre (opcional), un correo válido, motivo, ascensor (opcional), valoración y comentario. Pulsa **Enviar comentario**.
+6. Si ves «Formspree recibió tu comentario», revisa también el **panel de envíos de Formspree** y tu bandeja de entrada (incluido spam). La confirmación HTTP no garantiza que la notificación haya llegado a tu correo.
 
-## Paso 3: Activa el formulario en tu proyecto
+No es necesario hacer pruebas desde `file://`: Formspree puede rechazar páginas abiertas directamente desde archivos locales, debido a la ausencia de cabeceras de origen/referer. Live Server o Netlify son opciones más adecuadas.
 
-1. En Visual Studio Code abre la carpeta `ascensores-valparaiso`.
-2. Abre el archivo **`config.js`**.
-3. Busca esta línea:
+## Plan B: «Enviar por correo (alternativa)»
 
-   ```js
-   export const FORM_ENDPOINT = '';
-   ```
+Este botón está **siempre disponible** en el formulario y conserva nombre, correo, motivo, ascensor, valoración y mensaje.
 
-4. Cambia solamente las comillas vacías por **tu enlace real**, así:
+- Con `SUPPORT_EMAIL` configurado, intenta abrir Gmail, Outlook o la app de correo predeterminada con el destinatario, asunto y cuerpo preparados.
+- Sin `SUPPORT_EMAIL`, abre un borrador **sin destinatario**. En ese caso el visitante deberá escribir la dirección de correo antes de poder enviarlo. Para que lleguen avisos sin intervención, configura esa línea.
+- **Abrir el borrador no significa enviarlo**: el visitante debe revisar y pulsar «Enviar» en su programa de correo. Si el equipo no tiene aplicación de correo configurada, puede que no se abra ninguna.
+- Como tercera posibilidad está el botón **Copiar texto**.
 
-   ```js
-   export const FORM_ENDPOINT = 'https://formspree.io/f/TU_ID_REAL';
-   ```
+## Si Formspree muestra un error
 
-5. Guarda el archivo con **Ctrl + S**.
-6. Recarga la página que abrió Live Server; si sigues viendo la versión antigua, usa **Ctrl + Shift + R**. La versión anterior podía quedar en caché por su instalación como app web.
+- **404:** ID incorrecto o formulario inexistente. Comprueba `maeegnqo` en el panel.
+- **401 / 403:** acceso denegado, formulario suspendido, dominios u otra restricción. Revisa los ajustes del formulario.
+- **422:** algún campo fue rechazado (correo inválido, requisitos de Formspree, etc.). Lee el mensaje de error en la aplicación.
+- **429:** alcanzaste un límite de solicitudes. Puedes usar el correo alternativo.
+- **Error de red / tiempo agotado:** revisa conexión, cortafuegos y bloqueadores de contenido; vuelve a intentar o usa el correo.
 
-**No pegues contraseñas, accesos de Gmail ni claves API privadas en `config.js`.**
+Si falla el envío HTTP, el formulario **no borra tu texto**, para permitir un nuevo intento.
 
-## Paso 4: Prueba que llegan las notificaciones
+## Cómo actualizar Netlify
 
-1. Entra a tu aplicación y pulsa **Más → Ayuda y comentarios**.
-2. Ingresa un **correo de prueba válido**, un motivo y un comentario de más de ocho caracteres.
-3. Pulsa **Enviar comentario**.
-4. La app debería mostrar **«¡Comentario enviado correctamente!»** únicamente si Formspree respondió con un estado de éxito.
-5. En el panel de Formspree confirma que apareció la respuesta, y revisa tu correo y Spam para comprobar la notificación. En algunos casos debes habilitar **Email Notifications** (Notificaciones por correo) dentro de los ajustes del formulario.
+1. Descomprime el ZIP de la versión 10.
+2. Abre el proyecto Netlify → **Deploys** y sube la carpeta `ascensores-valparaiso` completa (la carpeta que contiene `index.html`).
+3. Después de publicado, recarga con **Ctrl + Shift + R** en Windows. Si la PWA está instalada en el celular, ciérrala y vuelve a abrirla; la caché ahora usa la versión `v10`.
 
-**Importante:** el envío exitoso indica que Formspree recibió los datos, **no prueba por sí mismo** que llegó un correo a tu bandeja. Compruébalo con el paso 5.
+### Privacidad
 
-## Si el formulario no envía
+El visitante proporciona voluntariamente su nombre y correo. Formspree procesa los datos enviados; el plan B usa la aplicación de correo del usuario. Antes de distribuir la web al público, publica una política de privacidad acorde al tratamiento de datos y consulta los límites y condiciones vigentes de Formspree.
 
-- Si dice «activar Formspree», no guardaste un enlace válido en `config.js` o estás viendo la versión antigua en caché.
-- Si dice «No se pudo enviar», comprueba tu conexión y el enlace del formulario, revisa el panel de Formspree y que el formulario esté habilitado.
-- Si el envío aparece en Formspree pero no llega correo, revisa la carpeta de spam y las opciones de notificación y correo de destino.
-- Verifica las cuotas y condiciones del plan que elijas antes de recibir muchos mensajes.
+**Nota sobre pruebas:** la aplicación se probó con respuestas HTTP simuladas de Formspree (`200` y `422`). No se envió ningún correo real ni se verificó el acceso al panel de ese formulario.
 
-## Qué pasa con los datos
-
-El visitante decide enviar su correo, que se usa para responderle. La información se procesa en los servidores de Formspree. Antes de publicar oficialmente la web, agrega una política de privacidad breve que identifique al responsable, finalidad y periodo de conservación de esos datos.
-
-Documentación oficial: https://help.formspree.io/articles/building-your-form/building-an-html-form
+**Documentación de Formspree:** https://help.formspree.io/articles/building-your-form/submit-forms-with-javascript-ajax/

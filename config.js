@@ -1,12 +1,14 @@
 /**
- * 1. Crea tu formulario en https://formspree.io/
- * 2. Verifica TU correo y habilita las notificaciones en el panel de Formspree.
- * 3. Copia el endpoint de tu formulario desde Integrations (ej: https://formspree.io/f/abcxyz12).
- * 4. Pégalo entre las comillas de FORM_ENDPOINT y guarda.
- * No pegues tu contraseña, credenciales de correo ni tokens privados aquí.
+ * Formspree: el endpoint suministrado por quien mantiene este proyecto.
+ * En Formspree, verifica que el formulario exista, esté habilitado y que
+ * las notificaciones se envíen a la casilla deseada.
+ *
+ * PLAN B: configura SUPPORT_EMAIL con tu correo de recepción para que el
+ * botón «Enviar por correo» abra un borrador ya dirigido a esa casilla.
+ * Si se deja vacío, el borrador se abre SIN destinatario y el visitante
+ * debe escribir la dirección antes de enviarlo.
+ *
+ * No introduzcas claves privadas ni contraseñas en archivos públicos.
  */
 export const FORM_ENDPOINT = 'https://formspree.io/f/maeegnqo';
-
-// Opcional: si no usarás Formspree, escribe un correo para abrir la app de email del visitante.
-// Se mostrará en el código del sitio público. Es mejor utilizar Formspree.
-export const SUPPORT_EMAIL = '';
+export const SUPPORT_EMAIL = 'patrimonio.grupo67@gmail.com';

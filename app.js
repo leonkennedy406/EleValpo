@@ -2,6 +2,7 @@ import { LIFTS, SOURCES, REFERENCE_DATE } from './data.js';
 import { EXTRAS, LIFT_DESCRIPTIONS } from './translations-extra.js';
 import { PHOTO_FILES, photoFilePage, photoImage, photoAlternate, hasRealPhoto } from './photos.js';
 import { FORM_ENDPOINT, SUPPORT_EMAIL } from './config.js';
+import { HISTORIES } from './histories.js';
 
 const VALHALLA_URL = 'https://valhalla1.openstreetmap.de/route';
 const VALHALLA_CLIENT_ID = 'ascensores-valparaiso-educational';
@@ -89,6 +90,16 @@ const byId = Object.fromEntries(LIFTS.map(x=>[x.id,x]));
 const readLocal = (key, fallback) => { try { const v=localStorage.getItem(key);return v === null ? fallback : JSON.parse(v); } catch {return fallback;} };
 const writeLocal = (key, val) => { try {localStorage.setItem(key, JSON.stringify(val));}catch{} };
 const UI_NEW = {"es": {"routeLoadingTitle": "Preparando tu ruta", "routeLoadingGPS": "Obteniendo ubicación GPS…", "routeLoadingNetwork": "Calculando recorrido peatonal…", "routeLoadingHint": "Autoriza la ubicación si tu navegador la solicita", "sourcesTitle": "Fuentes verificadas", "sourcesIntro": "Estados consultados en Ascenval y fotografías identificadas en Wikimedia Commons. Información referencial, no en vivo.", "sourcesAscenval": "Estados y cierres consultados el 14/11/2026", "sourcesCommons": "Fotografías: autores y licencias disponibles en cada archivo", "sourcesHistory": "Registro histórico de ascensores y fechas", "sourcesLibrary": "Fotografías y postales patrimoniales", "sourcesCaveat": "Las imágenes de ascensores desaparecidos pueden mostrar vestigios. No sustituimos fotos faltantes por imágenes inventadas.", "noPhoto": "No hay imagen disponible", "photoDescription": "Las fotografías identificadas se muestran desde Wikimedia Commons o desde archivos locales del proyecto. Si no cargan, aparece una imagen de respaldo, nunca una foto inventada."}, "en": {"routeLoadingTitle": "Preparing your route", "routeLoadingGPS": "Getting GPS location…", "routeLoadingNetwork": "Calculating walking route…", "routeLoadingHint": "Allow location when your browser asks", "sourcesTitle": "Verified sources", "sourcesIntro": "Operating status checked with Ascenval, photographs identified on Wikimedia Commons. Not live data.", "sourcesAscenval": "Status checked on November 14, 2026", "sourcesCommons": "Photography: author and license on each file page", "sourcesHistory": "Historic lifts and dates", "sourcesLibrary": "Historical photos and postcards", "sourcesCaveat": "Missing photos are never replaced with fabricated images.", "noPhoto": "No image available", "photoDescription": "Photos are loaded from Wikimedia Commons or from local project files. If unavailable, a local placeholder appears; no invented image is used."}, "pt": {"routeLoadingTitle": "Preparando a rota", "routeLoadingGPS": "Obtendo localização GPS…", "routeLoadingNetwork": "Calculando rota a pé…", "routeLoadingHint": "Autorize a localização se solicitado", "sourcesTitle": "Fontes verificadas", "sourcesIntro": "Estado consultado com a Ascenval e fotografias identificadas no Wikimedia Commons. Não é em tempo real.", "sourcesAscenval": "Estado verificado em 14/11/2026", "sourcesCommons": "Fotos: autores e licenças nas páginas dos arquivos", "sourcesHistory": "Catálogo histórico e datas", "sourcesLibrary": "Fotografias e cartões-postais históricos", "sourcesCaveat": "Não substituímos fotos ausentes por imagens inventadas.", "noPhoto": "Imagem não disponível", "photoDescription": "Fotos identificadas vêm do Wikimedia Commons ou dos arquivos locais. Em caso de erro, exibimos um marcador, nunca uma foto inventada."}, "de": {"routeLoadingTitle": "Route wird vorbereitet", "routeLoadingGPS": "GPS-Standort wird ermittelt…", "routeLoadingNetwork": "Fußweg wird berechnet…", "routeLoadingHint": "Bitte Standortzugriff erlauben", "sourcesTitle": "Geprüfte Quellen", "sourcesIntro": "Betriebsstatus laut Ascenval; Fotos von Wikimedia Commons. Keine Echtzeitdaten.", "sourcesAscenval": "Status geprüft am 14.11.2026", "sourcesCommons": "Fotos: Autoren und Lizenzen in den Dateien", "sourcesHistory": "Historische Aufzüge und Daten", "sourcesLibrary": "Historische Fotos und Postkarten", "sourcesCaveat": "Fehlende Fotos werden nicht erfunden.", "noPhoto": "Kein Bild verfügbar", "photoDescription": "Identifizierte Fotos stammen aus Wikimedia Commons oder lokalen Dateien. Bei Fehlern zeigen wir ein Platzhalterbild, kein erfundenes Foto."}, "it": {"routeLoadingTitle": "Preparazione del percorso", "routeLoadingGPS": "Rilevamento GPS…", "routeLoadingNetwork": "Calcolo percorso a piedi…", "routeLoadingHint": "Autorizza l’accesso alla posizione", "sourcesTitle": "Fonti verificate", "sourcesIntro": "Stato verificato con Ascenval; fotografie da Wikimedia Commons. Non sono dati in tempo reale.", "sourcesAscenval": "Stato verificato il 14/11/2026", "sourcesCommons": "Foto: autori e licenze nelle relative schede", "sourcesHistory": "Ascensori storici e date", "sourcesLibrary": "Fotografie e cartoline storiche", "sourcesCaveat": "Non sostituiamo foto mancanti con immagini inventate.", "noPhoto": "Nessuna immagine disponibile", "photoDescription": "Le foto identificate provengono da Wikimedia Commons o dai file locali. In caso di errore mostriamo un segnaposto, mai una foto inventata."}};
+
+const ENHANCEMENTS = {
+  es:{feedbackNote:'Envía comentarios con Formspree. Si falla, puedes preparar un correo con el mismo mensaje.',imageLoading:'Cargando imagen…',historyTitle:'Su historia',historySources:'Fuentes de esta historia',historyLanguage:'Relato histórico disponible en español',emailFallback:'Enviar por correo (alternativa)',emailFallbackHint:'Si el envío automático falla, puedes abrir un correo con el mismo mensaje. El destinatario se configura en config.js.',emailFallbackNoRecipient:'Borrador preparado sin destinatario. Configura SUPPORT_EMAIL en config.js para recibir estos mensajes.',feedbackHttpError:'Formspree rechazó el mensaje',feedbackTimeoutError:'El envío tardó demasiado. Comprueba la conexión o usa el correo alternativo.',feedbackNetworkError:'No se pudo conectar con Formspree. Usa el correo alternativo.',feedbackRetryInfo:'Tu comentario se conserva; puedes intentar de nuevo o usar el correo.',feedbackSentInfo:'Formspree recibió tu comentario. Revisa sus notificaciones para comprobar la llegada del correo.'},
+  en:{feedbackNote:'Send feedback through Formspree. If it fails, use the email alternative.',imageLoading:'Loading image…',historyTitle:'Its history',historySources:'History sources',historyLanguage:'Historical text available in Spanish',emailFallback:'Send by email (alternative)',emailFallbackHint:'If automatic submission fails, open a prefilled email. Set the recipient in config.js.',emailFallbackNoRecipient:'Draft has no recipient. Set SUPPORT_EMAIL in config.js.',feedbackHttpError:'Formspree rejected the submission',feedbackTimeoutError:'Submission timed out. Use the email alternative.',feedbackNetworkError:'Could not connect to Formspree. Use the email alternative.',feedbackRetryInfo:'Your message was preserved. Retry or use email.',feedbackSentInfo:'Formspree received your feedback. Verify the notification email.'},
+  pt:{feedbackNote:'Envie comentários pelo Formspree. Se falhar, use a alternativa por e-mail.',imageLoading:'Carregando imagem…',historyTitle:'Sua história',historySources:'Fontes históricas',historyLanguage:'Relato histórico disponível em espanhol',emailFallback:'Enviar por e-mail (alternativa)',emailFallbackHint:'Se falhar, abra o e-mail com a mensagem preparada. Configure o destino em config.js.',emailFallbackNoRecipient:'Rascunho sem destinatário. Configure SUPPORT_EMAIL.',feedbackHttpError:'O Formspree rejeitou a mensagem',feedbackTimeoutError:'Tempo esgotado. Use o e-mail.',feedbackNetworkError:'Não foi possível conectar ao Formspree.',feedbackRetryInfo:'A mensagem foi preservada; tente novamente ou use e-mail.',feedbackSentInfo:'Formspree recebeu a mensagem; confira as notificações.'},
+  de:{feedbackNote:'Feedback über Formspree senden. Bei Fehlern E-Mail-Alternative nutzen.',imageLoading:'Bild wird geladen…',historyTitle:'Geschichte',historySources:'Quellen',historyLanguage:'Geschichtstext auf Spanisch',emailFallback:'Per E-Mail senden (Alternative)',emailFallbackHint:'Bei einem Fehler E-Mail öffnen. Empfänger in config.js setzen.',emailFallbackNoRecipient:'Entwurf ohne Empfänger. SUPPORT_EMAIL konfigurieren.',feedbackHttpError:'Formspree hat die Nachricht abgelehnt',feedbackTimeoutError:'Zeitüberschreitung. E-Mail verwenden.',feedbackNetworkError:'Keine Verbindung zu Formspree.',feedbackRetryInfo:'Nachricht bleibt erhalten; erneut versuchen oder E-Mail senden.',feedbackSentInfo:'Formspree hat die Nachricht erhalten; E-Mail-Benachrichtigung prüfen.'},
+  it:{feedbackNote:'Invia commenti con Formspree. Se non funziona, usa la posta elettronica.',imageLoading:'Caricamento immagine…',historyTitle:'La sua storia',historySources:'Fonti storiche',historyLanguage:'Testo storico disponibile in spagnolo',emailFallback:'Invia via email (alternativa)',emailFallbackHint:'Se il modulo non funziona, apri una email precompilata. Configura il destinatario in config.js.',emailFallbackNoRecipient:'Bozza senza destinatario. Configura SUPPORT_EMAIL.',feedbackHttpError:'Formspree ha rifiutato il messaggio',feedbackTimeoutError:'Tempo scaduto. Usa l’email.',feedbackNetworkError:'Impossibile connettersi a Formspree.',feedbackRetryInfo:'Messaggio conservato. Riprova o usa email.',feedbackSentInfo:'Formspree ha ricevuto il messaggio. Controlla la notifica via email.'}
+};
+for (const [lang, values] of Object.entries(ENHANCEMENTS)) Object.assign(TRANSLATIONS[lang], values);
+
 let language = ['es','en','pt','de','it'].includes(readLocal('av-lang','es')) ? readLocal('av-lang','es') : 'es';
 let dark = !!readLocal('av-dark',false);
 let favorites = new Set((readLocal('av-favs',[])||[]).filter(id=>byId[id]));
@@ -138,8 +149,8 @@ function setTheme(on){dark=on;document.body.classList.toggle('dark',dark);writeL
 function buildCard(lift){
   const saved=favorites.has(lift.id);
   const element=document.createElement('article');element.className='lift-card';
-  element.innerHTML=`<div class="photo-wrap" data-photo="${escapeHTML(lift.id)}"><img class="photo-fallback" src="./media/photos/no-disponible.png" alt="${escapeHTML(t('noPhoto'))}"><span class="status-pill ${lift.status}">${escapeHTML(statusLabel(lift.status))}</span><button class="heart ${saved?'active':''}" aria-label="${saved?'Quitar de favoritos':'Guardar favorito'}" data-favorite="${lift.id}">${saved?'♥':'♡'}</button></div>
-  <div class="card-body"><h3>Ascensor ${escapeHTML(lift.name)}</h3><p class="card-sub">📍 ${escapeHTML(lift.sector)}${lift.year?' · '+lift.year:''}</p><p class="card-description">${escapeHTML(descriptionFor(lift))}</p><div class="card-foot"><span class="muted mini">${hasRealPhoto(lift.id) ? '📸 '+(PHOTO_FILES[lift.id]?.filter(file => typeof file === 'string' || !file.src?.includes('no-disponible.png')).length || 0)+' '+escapeHTML(t('photoCount')) : (knownCoords(lift)?'✓ '+escapeHTML(t('geoDocumented')):'⚠ '+escapeHTML(t('geoUnknown')))}</span><button class="text-button" data-detail="${lift.id}">${escapeHTML(t('detail'))} →</button></div><div class="card-actionbar"><button class="card-info-btn" data-detail="${lift.id}">${escapeHTML(t('detail'))}</button>${knownCoords(lift)?`<button class="card-route-btn" data-walk="${lift.id}">↗ ${escapeHTML(t('quickRoute'))}</button>`:''}</div></div>`;
+  element.innerHTML=`<div class="photo-wrap" data-photo="${escapeHTML(lift.id)}">${hasRealPhoto(lift.id)?`<div class="image-loading" role="status"><span class="image-spinner" aria-hidden="true"></span><span>${escapeHTML(t('imageLoading'))}</span></div>`:`<img class="photo-fallback" src="./media/photos/no-disponible.png" alt="${escapeHTML(t('noPhoto'))}">`}<span class="status-pill ${lift.status}">${escapeHTML(statusLabel(lift.status))}</span><button class="heart ${saved?'active':''}" aria-label="${saved?'Quitar de favoritos':'Guardar favorito'}" data-favorite="${lift.id}">${saved?'♥':'♡'}</button></div>
+  <div class="card-body"><h3>Ascensor ${escapeHTML(lift.name)}</h3><p class="card-sub">📍 ${escapeHTML(lift.sector)}${lift.year?' · '+lift.year:''}</p><p class="card-description">${escapeHTML(language==='es' && HISTORIES[lift.id] ? HISTORIES[lift.id].paragraphs[0].slice(0,185).replace(/\s+\S*$/, '')+'…' : descriptionFor(lift))}</p><div class="card-foot"><span class="muted mini">${hasRealPhoto(lift.id) ? '📸 '+(PHOTO_FILES[lift.id]?.filter(file => typeof file === 'string' || !file.src?.includes('no-disponible.png')).length || 0)+' '+escapeHTML(t('photoCount')) : (knownCoords(lift)?'✓ '+escapeHTML(t('geoDocumented')):'⚠ '+escapeHTML(t('geoUnknown')))}</span><button class="text-button" data-detail="${lift.id}">${escapeHTML(t('detail'))} →</button></div><div class="card-actionbar"><button class="card-info-btn" data-detail="${lift.id}">${escapeHTML(t('detail'))}</button>${knownCoords(lift)?`<button class="card-route-btn" data-walk="${lift.id}">↗ ${escapeHTML(t('quickRoute'))}</button>`:''}</div></div>`;
   if (photoObserver) photoObserver.observe(element.querySelector('.photo-wrap'));
   else loadPhoto(lift,element.querySelector('.photo-wrap'));
   return element;
@@ -172,102 +183,138 @@ function showView(id){
   }
 }
 
-function loadPhoto(lift,container){
+function loadPhoto(lift, container){
   if (!container || !container.isConnected) return;
   const choices=(PHOTO_FILES[lift.id] || []).filter(file => !photoImage(file, 820).includes('no-disponible.png'));
-  const backup=container.querySelector('.photo-fallback');
-  // Las fotografías remotas pueden fallar por red o restricciones: probar el siguiente archivo verificado.
-  const tryChoice=(i)=>{
-    if(i>=choices.length || !container.isConnected) return;
-    const photo=choices[i], url=photoImage(photo, 800);
-    if(!url){tryChoice(i+1);return;}
-    const img=new Image();img.className='lift-photo';img.alt=`Ascensor ${lift.name}`;
-    // La tarjeta ya se ha cargado de forma diferida con IntersectionObserver.
-    // NUNCA usar loading='lazy' en una imagen que todavía no está insertada:
-    // algunos navegadores no la descargan hasta insertarla, causando un bloqueo.
-    img.loading='eager';img.decoding='async';img.referrerPolicy='no-referrer';
-    img.onload=()=>{
-      if(container.isConnected && img.naturalWidth>0){
-        container.insertBefore(img,backup||container.firstChild);
-        backup?.remove();
-      }
-    };
-    img.onerror=()=>{
-      const alternate=photoAlternate(photo,800);
-      if(alternate && alternate!==img.src){
-        img.onerror=()=>tryChoice(i+1);
-        img.src=alternate;
-      } else tryChoice(i+1);
-    };
-    img.src=url;
+  const loading=container.querySelector('.image-loading');
+  if (!choices.length){
+    loading?.remove();
+    if(!container.querySelector('.photo-fallback')){
+      const image=document.createElement('img');image.src='./media/photos/no-disponible.png';image.className='photo-fallback';
+      image.alt=t('noPhoto');container.prepend(image);
+    }
+    return;
+  }
+  let attempt=0;
+  const finishMissing=()=>{
+    if(!container.isConnected)return;
+    loading?.remove();
+    if(!container.querySelector('.lift-photo, .photo-fallback')){
+      const image=document.createElement('img');image.src='./media/photos/no-disponible.png';image.className='photo-fallback';
+      image.alt=t('noPhoto');container.prepend(image);
+    }
   };
-  tryChoice(0);
+  function tryNext(){
+    if(!container.isConnected)return;
+    if(attempt>=choices.length){finishMissing();return;}
+    const item=choices[attempt++];
+    const candidates=[photoImage(item,800),photoAlternate(item,800)].filter(Boolean);
+    let candidateIndex=0;
+    function tryCandidate(){
+      if(candidateIndex>=candidates.length){tryNext();return;}
+      const url=candidates[candidateIndex++];
+      const img=new Image();img.className='lift-photo';img.alt=`Ascensor ${lift.name}`;
+      img.loading='eager';img.decoding='async';img.referrerPolicy='no-referrer';
+      let finished=false;
+      const timeout=setTimeout(()=>end(false),11000);
+      function end(ok){
+        if(finished)return;
+        finished=true;clearTimeout(timeout);
+        img.onload=null;img.onerror=null;
+        if(ok && img.naturalWidth>0){
+          if(container.isConnected){container.prepend(img);loading?.remove();}
+        }else tryCandidate();
+      }
+      img.onload=()=>end(true);
+      img.onerror=()=>end(false);
+      img.src=url;
+    }
+    tryCandidate();
+  }
+  tryNext();
 }
 
 function renderGallery(lift){
   const container=$('#detailPhoto');
   if(!container)return;
   const files=PHOTO_FILES[lift.id] || [];
-  if (!files.length){
+  if(!files.length){
     container.innerHTML=`<div class="gallery-no-images"><img src="./media/photos/no-disponible.png" alt="${escapeHTML(t('noPhoto'))}"></div>`;
     return;
   }
-  let selected=0;
+  let selected=0, version=0;
   container.innerHTML=`<div class="gallery-stage">
-     <img id="galleryMainImage" alt="" decoding="async" loading="eager">
-     <button type="button" class="gallery-prev" aria-label="${escapeHTML(t('galleryPrevious'))}">‹</button>
-     <button type="button" class="gallery-next" aria-label="${escapeHTML(t('galleryNext'))}">›</button>
-     <div class="gallery-counter" id="galleryCounter"></div>
-     <div class="gallery-load-error" id="galleryError" hidden>${escapeHTML(t('galleryUnavailable'))}</div>
+      <div class="gallery-loading" id="galleryLoading" role="status"><span class="image-spinner" aria-hidden="true"></span><span>${escapeHTML(t('imageLoading'))}</span></div>
+      <img id="galleryMainImage" alt="" decoding="async" loading="eager" style="visibility:hidden">
+      <button type="button" class="gallery-prev" aria-label="${escapeHTML(t('galleryPrevious'))}">‹</button>
+      <button type="button" class="gallery-next" aria-label="${escapeHTML(t('galleryNext'))}">›</button>
+      <div class="gallery-counter" id="galleryCounter"></div>
     </div>
     <div class="gallery-thumbnails" id="galleryThumbnails"></div>
     <a id="galleryPhotoCredit" class="gallery-credit" target="_blank" rel="noopener noreferrer">↗ ${escapeHTML(t('gallerySource'))}</a>`;
-  const main=$('#galleryMainImage');const thumbs=$('#galleryThumbnails');
-  if(files.length===1){container.querySelector('.gallery-prev').hidden=true;container.querySelector('.gallery-next').hidden=true;thumbs.hidden=true;}
+  const main=$('#galleryMainImage'),thumbs=$('#galleryThumbnails');
   files.forEach((file,i)=>{
     const button=document.createElement('button');button.type='button';button.className='gallery-thumb';
     button.setAttribute('aria-label',`Foto ${i+1} de ${files.length}`);
-    const img=document.createElement('img');img.src=photoImage(file, 220);img.alt=`Ascensor ${lift.name}: foto ${i+1}`;img.loading='lazy';img.onerror=()=>{
-      const alternate=photoAlternate(file,220);
-      img.onerror=()=>{img.onerror=null;img.src='./media/photos/no-disponible.png';};
-      img.src=alternate || './media/photos/no-disponible.png';
-    };
+    const img=document.createElement('img');img.src=photoImage(file,220);img.alt=`Ascensor ${lift.name}: foto ${i+1}`;img.loading='lazy';
+    img.onerror=()=>{img.onerror=null;img.src='./media/photos/no-disponible.png';};
     button.append(img);button.addEventListener('click',()=>choose(i));thumbs.append(button);
   });
   function choose(i){
     selected=(i+files.length)%files.length;
-    const file=files[selected];
-    $('#galleryCounter').hidden=photoImage(file).includes('no-disponible.png');
-    $('#galleryError').hidden=true;main.style.visibility='visible';
+    const file=files[selected];const current=++version;
+    const isPlaceholder=photoImage(file).includes('no-disponible.png');
+    const loading=$('#galleryLoading');
+    loading.hidden=isPlaceholder;main.style.visibility='hidden';
     main.alt=`Ascensor ${lift.name} - fotografía ${selected+1} de ${files.length}`;
-    const showMissing=()=>{
-      main.onerror=null;
-      main.src='./media/photos/no-disponible.png';
-      $('#galleryCounter').hidden=true;
-      $('#galleryError').hidden=true;
-      const credit=$('#galleryPhotoCredit');credit.hidden=true;credit.removeAttribute('href');
-    };
-    main.onerror=()=>{
-      const alternate=photoAlternate(file,800);
-      main.onerror=showMissing;
-      main.src=alternate || './media/photos/no-disponible.png';
-    };
-    main.src=photoImage(file, 800) || './media/photos/no-disponible.png';
-    $('#galleryCounter').textContent=`${selected+1} / ${files.length}`;
-    const creditHref = photoImage(file).includes('no-disponible.png') ? '' : photoFilePage(file);
-    const creditEl = $('#galleryPhotoCredit');
-    if (creditHref) {
-      creditEl.href = creditHref;
-      creditEl.hidden = false;
-    } else {
-      creditEl.removeAttribute('href');
-      creditEl.hidden = true;
+    const urls=[photoImage(file,800),photoAlternate(file,800)].filter(Boolean);
+    let idx=0;
+    function loadCandidate(){
+      if(current!==version)return;
+      if(idx>=urls.length){
+        main.onerror=null;main.onload=()=>{if(current!==version)return;loading.hidden=true;main.style.visibility='visible';};
+        main.src='./media/photos/no-disponible.png';
+        $('#galleryCounter').hidden=true;
+        $('#galleryPhotoCredit').hidden=true;
+        return;
+      }
+      const u=urls[idx++];let settled=false;
+      const timeout=setTimeout(()=>done(false),11000);
+      function done(ok){
+        if(settled)return;settled=true;clearTimeout(timeout);
+        if(current!==version)return;
+        main.onload=null;main.onerror=null;
+        if(ok && main.naturalWidth>0){loading.hidden=true;main.style.visibility='visible';}
+        else loadCandidate();
+      }
+      main.onload=()=>done(true);
+      main.onerror=()=>done(false);
+      main.src=u;
     }
+    $('#galleryCounter').hidden=isPlaceholder;
+    $('#galleryCounter').textContent=`${selected+1} / ${files.length}`;
+    const creditHref=isPlaceholder?'':photoFilePage(file);
+    const credit=$('#galleryPhotoCredit');
+    credit.hidden=!creditHref;
+    if(creditHref)credit.href=creditHref;else credit.removeAttribute('href');
     $$('.gallery-thumb').forEach((b,k)=>b.classList.toggle('active',k===selected));
+    loadCandidate();
   }
   container.querySelector('.gallery-prev').addEventListener('click',()=>choose(selected-1));
   container.querySelector('.gallery-next').addEventListener('click',()=>choose(selected+1));
   choose(0);
+}
+
+function historyMarkup(lift){
+  const history=HISTORIES[lift.id];
+  if(!history)return '';
+  const sourceLabels=['1','2','3'];
+  return `<section class="history-panel" aria-label="${escapeHTML(t('historyTitle'))}">
+    <h3>📖 ${escapeHTML(t('historyTitle'))}</h3>
+    ${language!=='es'?`<p class="history-language">${escapeHTML(t('historyLanguage'))}</p>`:''}
+    ${history.paragraphs.map(p=>`<p>${escapeHTML(p)}</p>`).join('')}
+    <div class="history-sources"><b>${escapeHTML(t('historySources'))}:</b> ${history.sources.map((url,i)=>`<a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(sourceLabels[i]||String(i+1))}</a>`).join(' · ')}</div>
+  </section>`;
 }
 
 function renderDetail(lift){
@@ -276,7 +323,8 @@ function renderDetail(lift){
   content.innerHTML=`<div class="detail-photo" id="detailPhoto"><div class="photo-empty">▧</div></div><div class="detail-body">
     <span class="status-pill ${lift.status}">${escapeHTML(statusLabel(lift.status))}</span>
     <h2 class="detail-title">Ascensor ${escapeHTML(lift.name)}</h2><p class="muted mini">📍 ${escapeHTML(lift.sector)}</p>
-    <p class="detail-description">${escapeHTML(descriptionFor(lift))}</p>
+    ${language==='es' && HISTORIES[lift.id] && ['historico','cerrado'].includes(lift.status) ? '' : `<p class="detail-description">${escapeHTML(descriptionFor(lift))}</p>`}
+    ${historyMarkup(lift)}
     <div class="facts"><div class="fact"><span class="fact-label">${escapeHTML(t('year'))}</span><span class="fact-value">${escapeHTML(lift.year||'—')}</span></div><div class="fact"><span class="fact-label">${escapeHTML(t('geo'))}</span><span class="fact-value">${escapeHTML(knownCoords(lift)?t('geoDocumented'):t('geoUnknown'))}</span></div><div class="fact"><span class="fact-label">${escapeHTML(t('reference'))}</span><span class="fact-value">${escapeHTML(statusLabel(lift.status))}</span></div><div class="fact"><span class="fact-label">${escapeHTML(t('access'))}</span><span class="fact-value">${escapeHTML(lift.access||lift.sector)}</span></div></div>
     ${lift.status!=='operativo'?`<p class="mini">⚠ ${escapeHTML(lift.status==='historico'?t('historicCaveat'):t('serviceWarning'))}</p>`:''}
     ${lift.warning?`<p class="mini">⚠ ${escapeHTML(t('polancoWarn'))}</p>`:''}
@@ -410,9 +458,25 @@ function feedbackText(){
   return `Ascensores de Valparaíso · Comentario\nNombre: ${sender||'—'}\nCorreo: ${senderEmail}\nTipo: ${type.options[type.selectedIndex].text}\nAscensor: ${lift?lift.name:t('feedbackNoLift')}\nValoración: ${rating ? `${rating}/5` : '—'}\nIdioma: ${language}\nFecha: ${new Date().toISOString().slice(0,10)}\n\n${text}`;
 }
 function formspreeConfigured(){return /^https:\/\/formspree\.io\/f\/[A-Za-z0-9]+\/?$/.test(FORM_ENDPOINT.trim());}
+const fallbackRecipient=()=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(SUPPORT_EMAIL.trim())?SUPPORT_EMAIL.trim():'';
+function validFeedback(){
+  const message=$('#feedbackMessage').value.trim();
+  if(message.length<8){toast(t('feedbackValidation'));$('#feedbackMessage').focus();return false;}
+  const field=$('#feedbackEmail');
+  if(!field.checkValidity()){field.reportValidity();return false;}
+  return true;
+}
+function emailFallback(){
+  if(!validFeedback())return;
+  const recipient=fallbackRecipient();
+  const subject='Comentario sobre Ascensores de Valparaíso';
+  const url=`mailto:${recipient}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(feedbackText())}`;
+  // Sólo abre el programa de correo: no indica que el mensaje se haya enviado.
+  window.location.href=url;
+  $('#feedbackResult').textContent=recipient?t('feedbackMailOpened'):t('emailFallbackNoRecipient');
+}
 async function copyFeedback(){
-  const text=$('#feedbackMessage').value.trim();
-  if(text.length<8){toast(t('feedbackValidation'));return;}
+  if(!validFeedback())return;
   const msg=feedbackText();
   try{await navigator.clipboard.writeText(msg);$('#feedbackResult').textContent=t('feedbackCopied');toast(t('feedbackCopied'));}
   catch{
@@ -421,36 +485,51 @@ async function copyFeedback(){
     $('#feedbackResult').textContent=copied?t('feedbackCopied'):t('feedbackCopyError');
   }
 }
+function formspreeReason(response,payload){
+  const entries=Array.isArray(payload?.errors)?payload.errors:[];
+  const errorText=entries.map(x=>String(x?.message||'')).filter(Boolean).join('; ').slice(0,250);
+  if(response.status===404)return '404: no existe el identificador del formulario.';
+  if(response.status===401||response.status===403)return `${response.status}: formulario no autorizado, desactivado o bloqueado. Revisa Formspree.`;
+  if(response.status===422)return `422: datos rechazados. ${errorText || 'Revisa el correo y los campos.'}`;
+  if(response.status===429)return '429: se alcanzó un límite de solicitudes. Prueba el envío por correo.';
+  return `${response.status}${errorText?': '+errorText:''}`;
+}
 async function handleFeedback(event){
   event.preventDefault();
-  const message=$('#feedbackMessage').value.trim();if(message.length<8){toast(t('feedbackValidation'));return;}
+  if(!validFeedback())return;
   const output=$('#feedbackResult');const submit=$('#feedbackSubmit');
-  if(formspreeConfigured()){
-    const formData=new FormData();
-    formData.append('nombre',$('#feedbackName').value.trim()||'No indicado');
-    formData.append('email',$('#feedbackEmail').value.trim());
-    formData.append('motivo',$('#feedbackType').selectedOptions[0].text);
-    formData.append('ascensor',byId[$('#feedbackLift').value]?.name||t('feedbackNoLift'));
-    formData.append('valoracion',$('#feedbackForm input[name="rating"]:checked')?.value||'Sin valorar');
-    formData.append('idioma',language);
-    formData.append('message',message);
-    formData.append('_subject','Nuevo comentario - Ascensores de Valparaíso');
-    submit.disabled=true;submit.textContent=t('feedbackSending');output.textContent=t('feedbackSending');
-    try {
-      const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),18000);
-      let response;
-      try { response=await fetch(FORM_ENDPOINT.trim(),{method:'POST',body:formData,headers:{Accept:'application/json'},signal:controller.signal}); }
-      finally {clearTimeout(timer);}
-      if (!response.ok) throw new Error(`Formspree respondió ${response.status}`);
-      $('#feedbackForm').reset();paintStars(0);output.textContent=t('feedbackSent');toast(t('feedbackSent'));
-    }catch(error){console.warn('Formspree:',error);output.textContent=t('feedbackFailed');toast(t('feedbackFailed'));}
-    finally{submit.disabled=false;submit.textContent=t('feedbackPrepare');}
-  }else if (SUPPORT_EMAIL.trim() && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(SUPPORT_EMAIL.trim())){
-    const params=new URLSearchParams({subject:'Comentario sobre Ascensores de Valparaíso',body:feedbackText()});
-    window.location.href=`mailto:${SUPPORT_EMAIL.trim()}?${params.toString()}`;
-    output.textContent=t('feedbackMailOpened');
-  }else{
-    output.textContent=t('feedbackNeedsSetup');toast(t('feedbackNeedsSetup'));
+  if(!formspreeConfigured()){
+    output.textContent=`${t('feedbackNeedsSetup')} ${t('feedbackRetryInfo')}`;
+    return;
+  }
+  const formData=new FormData();
+  formData.append('name',$('#feedbackName').value.trim()||'No indicado');
+  formData.append('email',$('#feedbackEmail').value.trim());
+  formData.append('motivo',$('#feedbackType').selectedOptions[0].text);
+  formData.append('ascensor',byId[$('#feedbackLift').value]?.name||t('feedbackNoLift'));
+  formData.append('valoracion',$('#feedbackForm input[name="rating"]:checked')?.value||'Sin valorar');
+  formData.append('idioma',language);
+  formData.append('message',$('#feedbackMessage').value.trim());
+  formData.append('_subject','Nuevo comentario - Ascensores de Valparaíso');
+  submit.disabled=true;submit.textContent=t('feedbackSending');output.textContent=t('feedbackSending');
+  try {
+    const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),16000);
+    let response;
+    try {response=await fetch(FORM_ENDPOINT.trim(),{method:'POST',body:formData,headers:{Accept:'application/json'},signal:controller.signal});}
+    finally {clearTimeout(timer);}
+    let payload=null;
+    try{payload=await response.json();}catch{}
+    if(!response.ok)throw new Error(formspreeReason(response,payload));
+    $('#feedbackForm').reset();paintStars(0);
+    output.textContent=t('feedbackSentInfo');toast(t('feedbackSent'));
+  }catch(error){
+    console.warn('Fallo del formulario de comentarios:',error);
+    const reason=error?.name==='AbortError'?t('feedbackTimeoutError'):
+      error instanceof TypeError?t('feedbackNetworkError'):`${t('feedbackHttpError')}: ${error?.message||'Error'}`;
+    output.textContent=`${reason} ${t('feedbackRetryInfo')}`;
+    toast(t('feedbackFailed'));
+  }finally{
+    submit.disabled=false;submit.textContent=t('feedbackPrepare');
   }
 }
 
@@ -514,5 +593,6 @@ $('#detailDialog').addEventListener('click',ev=>{if(ev.target===$('#detailDialog
 $('#locateButton').addEventListener('click',locateOnMap);
 $('#feedbackForm').addEventListener('submit',handleFeedback);
 $('#copyFeedback').addEventListener('click',copyFeedback);
+$('#emailFallback').addEventListener('click',emailFallback);
 setTheme(dark);updateTexts();
 if('serviceWorker' in navigator&&location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}

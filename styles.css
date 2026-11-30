@@ -91,3 +91,25 @@ body.dark .site-header{background:#15293f;color:#eef4fb;border-color:#284158}bod
 
 /* Evita que reglas de presentación anulen los atributos de accesibilidad. */
 .gallery-credit[hidden],.gallery-counter[hidden],.gallery-prev[hidden],.gallery-next[hidden],.gallery-thumbnails[hidden]{display:none!important}
+
+/* Versión 10: estado de carga de fotos y relatos patrimoniales */
+.image-loading,.gallery-loading{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#f7fbff;text-align:center;font-weight:700;font-size:14px;letter-spacing:.1px}
+.image-loading{position:absolute;inset:0;background:linear-gradient(135deg,#244a64,#102b46);padding:18px}
+.image-spinner{display:inline-block;width:32px;height:32px;border:3px solid rgba(255,255,255,.32);border-top-color:#ffb29e;border-radius:50%;animation:imageSpin .85s linear infinite}
+@keyframes imageSpin{to{transform:rotate(360deg)}}
+.gallery-stage{position:relative;}
+.gallery-loading{position:absolute;inset:0;background:linear-gradient(130deg,#123b53,#28596d);z-index:1}
+.gallery-prev,.gallery-next,.gallery-counter{z-index:2}
+.gallery-loading[hidden]{display:none!important}
+.history-panel{background:#f5f8fc;border:1px solid #dce6ef;border-radius:16px;padding:18px 20px;margin:20px 0;color:#374f68}
+.history-panel h3{margin:0 0 12px;color:#112f4a;font-size:19px}
+.history-panel p{font-size:14px;line-height:1.78;margin:10px 0;text-wrap:pretty}
+.history-panel .history-language{color:#7a8da3;font-size:12px}
+.history-sources{font-size:12px;color:#63758a;margin-top:14px;border-top:1px solid #dce6ef;padding-top:10px}
+.history-sources a{display:inline-block;font-weight:800;margin:0 5px;color:#16608d;text-decoration:underline}
+.dark .history-panel{background:#203650;color:#e3ebf3;border-color:#3d536c}
+.dark .history-panel h3{color:#fff}
+.dark .history-panel p{color:#d7e4f0}
+.dark .history-sources{color:#c3d2e2;border-color:#425973}
+.dark .history-sources a{color:#9ed6ff}
+@media (prefers-reduced-motion: reduce){.image-spinner{animation:none}}
